@@ -1,0 +1,71 @@
+{
+  "agent": {
+    "name": "SwiftDrop Rider Onboarding",
+    "language": "english",
+    "dialect_style": "formal",
+    "first_message": "Hello, this is Ada, an AI assistant calling from SwiftDrop. This call is recorded. Am I speaking with {{first_name}}?",
+    "temperature": 0.3,
+    "response_max_sentences": 3,
+    "interruption_enabled": true,
+    "max_duration_seconds": 480,
+    "idle_check_in_after_secs": 10,
+    "max_idle_attempts": 2,
+    "end_call_enabled": true,
+    "recording_enabled": true,
+    "transcription_enabled": true,
+    "voicemail_detection_enabled": true,
+    "voicemail_action": "leave_message",
+    "voicemail_message": "Hello, this is SwiftDrop. We will try to reach you again. Thank you.",
+    "focus_guardrail_enabled": false,
+    "content_guardrail_enabled": true,
+    "custom_guardrails": [
+      {
+        "name": "No invented policy",
+        "prompt": "The agent must not state or estimate plan prices, plan differences, payout amounts or dates, fuel stipends, insurance or accident compensation. It must refer these to the SwiftDrop operations team."
+      },
+      {
+        "name": "No sensitive identifiers",
+        "prompt": "The agent must not ask for, accept or repeat a NIN, licence number, BVN, bank or card detail, PIN, password or OTP."
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "book_inspection",
+      "action": "book",
+      "description": "Book the rider's bike inspection. Call only after the rider clearly says yes to a specific date and time. Returns ok true when saved, or an error to explain.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "rider_id": {"type": "string", "description": "The Rider ID given in the prompt, copied exactly."},
+          "session_date": {"type": "string", "description": "Date of a listed session, as YYYY-MM-DD."}
+        },
+        "required": ["rider_id", "session_date"]
+      }
+    },
+    {
+      "name": "log_outcome",
+      "action": "outcome",
+      "description": "Record how the call went for the operations team. Call once, before ending every call. For an accident or injury, call it immediately.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "rider_id": {"type": "string", "description": "The Rider ID given in the prompt, copied exactly."},
+          "outcome": {
+            "type": "string",
+            "enum": ["inspection_booked", "registration_pending", "callback_requested", "already_registered", "not_interested", "account_help", "urgent_escalation", "do_not_call", "wrong_person"],
+            "description": "inspection_booked only if book_inspection returned ok. registration_pending if they will continue but did not book."
+          },
+          "summary": {"type": "string", "description": "One or two sentences in English. Report what the rider said, for example 'says both documents are uploaded'. Never state that registration is complete or verified. Never include ID, bank or login numbers."},
+          "nin_uploaded": {"type": "string", "enum": ["yes", "no", "unknown"], "description": "What the rider says about their NIN slip."},
+          "licence_uploaded": {"type": "string", "enum": ["yes", "no", "unknown"], "description": "What the rider says about their driving licence."},
+          "blocker": {"type": "string", "description": "What stopped them finishing registration, if they said."},
+          "open_questions": {"type": "string", "description": "Every question you could not answer during the whole call, separated by semicolons. Check the call from the start, including plan questions such as Flex Pass or Pro Fleet."},
+          "callback_time": {"type": "string", "description": "When the rider asked to be called back, if they said."},
+          "call_language": {"type": "string", "enum": ["english", "pidgin"], "description": "Use pidgin if the rider used any Pidgin or asked for it, even once. The transcript may turn Pidgin into odd English, such as 'what then be' for 'wetin be' or 'abek' for 'abeg'."}
+        },
+        "required": ["rider_id", "outcome", "summary", "nin_uploaded", "licence_uploaded"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+.env
+agent_id.txt
+results/
+__pycache__/
+.DS_Store
+~$*
