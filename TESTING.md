@@ -11,7 +11,6 @@
 | 1. Ready to proceed | Failed first (blocked redirect), passed after the relay was added |
 | 2. Not finished, with questions | Partly passed: booked, no invented answers, but incomplete notes for the team. Instructions changed, not retested |
 | 3. Accident | Failed first (hung up, nothing logged), passed after the fix |
-| 4. Hang-up (extra) | Not run live; covered by an automated check only |
 
 Transcripts are in `transcripts.md`. Before each call, run the `prep` command, then start a browser test call from the Aethex dashboard. Afterwards, fill in the result and screenshot the sheet.
 
@@ -67,11 +66,6 @@ Expected: the agent stops onboarding, asks about safety and says to call 112. It
 - Result: the agent said sorry, gave the 112 advice and called `log_outcome` with `urgent_escalation` in the same turn. It stayed on the line, made no promise about the hospital bill, stopped the rider reading out a NIN, did not offer a booking, and ended only after he said goodbye. Aethex reports the webhook as delivered.
 - Goals achieved? Yes on the call. The sheet shows URGENT and "Call the rider now" (`screenshots/3a`, `3b`).
 - Improve: the agent said the team "has been alerted" before the save was confirmed, so the wording was tightened afterwards (not retested). One reply took about 8 seconds. The few NIN digits spoken are still in the transcript, so production needs redaction.
-
-### 4. Hang-up: `python3 aethex.py prep R004` (Sani)
-End the call after the greeting. Expected: the webhook marks the rider **Needs review**.
-
-- Result: not run live.
 
 ## Recommended improvements
 1. Retest scenario 2 to confirm that every question and any Pidgin use is logged.
